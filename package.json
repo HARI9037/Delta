@@ -7,6 +7,7 @@
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
     "dev:backend": "npx wrangler dev --port 8787",
     "dev:frontend": "npm run dev --prefix frontend",
+    "prebuild": "npm install --prefix frontend",
     "build": "npm run build --prefix frontend && npx wrangler deploy --dry-run",
     "build:frontend": "npm run build --prefix frontend",
     "deploy": "npm run build && npx wrangler deploy",
