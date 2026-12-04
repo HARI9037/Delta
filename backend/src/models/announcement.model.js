@@ -1,21 +1,22 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
+import { createModel, addCommonMethods } from "./baseModel.js";
 
 const announcementSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: [true, 'Title is required'],
+      required: [true, "Title is required"],
       trim: true,
     },
     message: {
       type: String,
-      required: [true, 'Message is required'],
+      required: [true, "Message is required"],
       trim: true,
     },
     targetAudience: {
       type: String,
-      enum: ['All Users', 'Students', 'Teachers'],
-      default: 'All Users',
+      enum: ["All Users", "Students", "Teachers"],
+      default: "All Users",
     },
     published: {
       type: Boolean,
@@ -23,8 +24,8 @@ const announcementSchema = new mongoose.Schema(
     },
     priority: {
       type: String,
-      enum: ['Low', 'Medium', 'High', 'Urgent'],
-      default: 'Medium',
+      enum: ["Low", "Medium", "High", "Urgent"],
+      default: "Medium",
     },
     expiryDate: {
       type: Date,
@@ -36,6 +37,7 @@ const announcementSchema = new mongoose.Schema(
   }
 );
 
-const Announcement = mongoose.model('Announcement', announcementSchema);
+addCommonMethods(announcementSchema);
 
+export const Announcement = createModel("Announcement", announcementSchema);
 export default Announcement;

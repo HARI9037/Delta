@@ -1,22 +1,23 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
+import { createModel, addCommonMethods } from "./baseModel.js";
 
 const notificationSchema = new mongoose.Schema(
   {
     studentId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Student',
-      required: [true, 'Student ID is required'],
+      ref: "Student",
+      required: [true, "Student ID is required"],
       index: true,
     },
     teacherId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Teacher',
-      required: [true, 'Teacher ID is required'],
+      ref: "Teacher",
+      required: [true, "Teacher ID is required"],
       index: true,
     },
     message: {
       type: String,
-      required: [true, 'Message is required'],
+      required: [true, "Message is required"],
       trim: true,
     },
     read: {
@@ -29,6 +30,7 @@ const notificationSchema = new mongoose.Schema(
   }
 );
 
-const Notification = mongoose.model('Notification', notificationSchema);
+addCommonMethods(notificationSchema);
 
+export const Notification = createModel("Notification", notificationSchema);
 export default Notification;

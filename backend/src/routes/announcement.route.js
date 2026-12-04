@@ -1,5 +1,6 @@
 import express from 'express';
 import jwt from 'jsonwebtoken';
+import { env } from 'cloudflare:workers';
 import announcementController from '../controllers/announcement.controller.js';
 import { authenticateTeacher, authorizeAdmin } from '../middlewares/teacher.middlewares.js';
 import Student from '../models/student.model.js';
@@ -20,7 +21,7 @@ const authenticateAnyUser = async (req, res, next) => {
       return responseHelper.error(res, 401, 'Access denied. No authentication token provided.');
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, env.JWT_SECRET);
 
     if (decoded.role === 'student') {
       const student = await Student.findById(decoded.id);

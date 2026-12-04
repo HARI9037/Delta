@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { env } from 'cloudflare:workers';
 import Student from '../models/student.model.js';
 import Teacher from '../models/teacher.model.js';
 import Availability, { MIN_STUDENTS_PER_SLOT } from '../models/availability.model.js';
@@ -42,7 +43,7 @@ class StudentService {
 
     const token = jwt.sign(
       { id: student._id, role: 'student' },
-      process.env.JWT_SECRET,
+      env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
@@ -89,7 +90,7 @@ class StudentService {
 
     const token = jwt.sign(
       { id: student._id, role: 'student' },
-      process.env.JWT_SECRET,
+      env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
@@ -145,8 +146,8 @@ class StudentService {
   /**
    * Persist an uploaded profile photo for a student
    */
-  async uploadProfilePhoto(studentId, file) {
-    if (!file) {
+  async uploadProfilePhoto(studentId, r2File) {
+    if (!r2File) {
       const error = new Error('No photo file provided');
       error.statusCode = 400;
       throw error;
@@ -159,7 +160,8 @@ class StudentService {
       throw error;
     }
 
-    student.profilePhoto = `/api/uploads/${file.filename}`;
+    // Store R2 URL instead of local path
+    student.profilePhoto = r2File.url;
     await student.save();
 
     const studentObj = student.toObject();

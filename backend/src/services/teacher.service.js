@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { env } from 'cloudflare:workers';
 import Teacher from '../models/teacher.model.js';
 import Availability from '../models/availability.model.js';
 import Booking from '../models/booking.model.js';
@@ -36,7 +37,7 @@ class TeacherService {
 
     const token = jwt.sign(
       { id: teacher._id, role: teacher.role },
-      process.env.JWT_SECRET,
+      env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
@@ -81,7 +82,7 @@ class TeacherService {
 
     const token = jwt.sign(
       { id: teacher._id, role: teacher.role },
-      process.env.JWT_SECRET,
+      env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
@@ -141,8 +142,8 @@ class TeacherService {
   /**
    * Persist an uploaded profile photo for a teacher
    */
-  async uploadProfilePhoto(teacherId, file) {
-    if (!file) {
+  async uploadProfilePhoto(teacherId, r2File) {
+    if (!r2File) {
       const error = new Error('No photo file provided');
       error.statusCode = 400;
       throw error;
@@ -155,7 +156,8 @@ class TeacherService {
       throw error;
     }
 
-    teacher.profilePhoto = `/api/uploads/${file.filename}`;
+    // Store R2 URL instead of local path
+    teacher.profilePhoto = r2File.url;
     await teacher.save();
 
     const teacherObj = teacher.toObject();

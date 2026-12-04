@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { env } from 'cloudflare:workers';
 import Teacher from '../models/teacher.model.js';
 import responseHelper from '../utils/response.js';
 
@@ -15,7 +16,7 @@ const authenticateTeacher = async (req, res, next) => {
       return responseHelper.error(res, 401, 'Access denied. No authentication token provided.');
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, env.JWT_SECRET);
     const teacher = await Teacher.findById(decoded.id);
 
     if (!teacher) {

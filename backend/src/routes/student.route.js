@@ -2,7 +2,7 @@ import express from 'express';
 const router = express.Router();
 import studentController from '../controllers/student.controller.js';
 import { authenticateStudent } from '../middlewares/student.middlewares.js';
-import { upload } from '../middlewares/upload.middleware.js';
+import { upload, uploadToR2Middleware } from '../middlewares/upload.middleware.js';
 import multer from 'multer';
 import responseHelper from '../utils/response.js';
 
@@ -25,7 +25,7 @@ router.post('/profile/photo', authenticateStudent, (req, res, next) => {
     }
     next();
   });
-}, (req, res) => studentController.uploadProfilePhoto(req, res));
+}, uploadToR2Middleware, (req, res) => studentController.uploadProfilePhoto(req, res));
 
 router.get('/teachers', authenticateStudent, (req, res) => studentController.getAllTeachers(req, res));
 router.get('/teachers/:id', authenticateStudent, (req, res) => studentController.getTeacher(req, res));

@@ -1,37 +1,38 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
+import { createModel, addCommonMethods } from "./baseModel.js";
 
 const paymentSchema = new mongoose.Schema(
   {
     studentId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Student',
-      required: [true, 'Student ID is required'],
+      ref: "Student",
+      required: [true, "Student ID is required"],
       index: true,
     },
     month: {
       type: String,
-      required: [true, 'Month is required'],
+      required: [true, "Month is required"],
       trim: true,
     },
     year: {
       type: String,
-      required: [true, 'Year is required'],
+      required: [true, "Year is required"],
       trim: true,
     },
     amount: {
       type: Number,
-      required: [true, 'Amount is required'],
+      required: [true, "Amount is required"],
     },
     currency: {
       type: String,
-      default: 'INR',
+      default: "INR",
       trim: true,
     },
     // Payment lifecycle: Pending → (Uploaded →) Verified | Rejected
     status: {
       type: String,
-      enum: ['Pending', 'Uploaded', 'Verified', 'Rejected'],
-      default: 'Pending',
+      enum: ["Pending", "Uploaded", "Verified", "Rejected"],
+      default: "Pending",
     },
     // true when admin explicitly verifies, or auto-set on demo pay if requiresVerification=false
     verified: {
@@ -42,19 +43,19 @@ const paymentSchema = new mongoose.Schema(
     receipt: {
       type: String,
       trim: true,
-      default: '',
+      default: "",
     },
     // Auto-generated fake transaction ID on demo payment
     transactionId: {
       type: String,
       trim: true,
-      default: '',
+      default: "",
     },
     // Human-readable receipt number (e.g. RCP-2024-0001)
     receiptNumber: {
       type: String,
       trim: true,
-      default: '',
+      default: "",
     },
     // Timestamp when the student clicked "Pay Now"
     paidAt: {
@@ -65,7 +66,7 @@ const paymentSchema = new mongoose.Schema(
     adminNote: {
       type: String,
       trim: true,
-      default: '',
+      default: "",
     },
   },
   {
@@ -73,6 +74,7 @@ const paymentSchema = new mongoose.Schema(
   }
 );
 
-const Payment = mongoose.model('Payment', paymentSchema);
+addCommonMethods(paymentSchema);
 
+export const Payment = createModel("Payment", paymentSchema);
 export default Payment;
