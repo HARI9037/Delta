@@ -1,0 +1,45 @@
+{
+  "name": "delta-mern",
+  "main": "server/index.ts",
+  "compatibility_date": "2026-12-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "JWT_SECRET": "supersecretjwtkey_tuition_system",
+    "JWT_EXPIRES_IN": "7d",
+    "R2_BUCKET": "delta-uploads",
+    "R2_PUBLIC_URL": "https://pub-xxx.r2.dev"
+  },
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "delta-uploads"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "MONGO",
+        "class_name": "MongoDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_classes": ["MongoDO"]
+    }
+  ],
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": ["**/*.{js,jsx,ts,tsx}"]
+    }
+  ]
+}

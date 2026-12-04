@@ -1,41 +1,74 @@
-import multer from 'multer';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import multer from "multer";
+import { validateFile } from "../lib/r2.js";
+import { env } from "cloudflare:workers";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const uploadDir = path.join(__dirname, '..', '..', 'uploads');
-
-// Ensure the uploads folder exists
-fs.mkdirSync(uploadDir, { recursive: true });
-
-// Whitelist of allowed image mime types -> extension
-const ALLOWED_MIMES = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-  'image/gif': 'gif',
-};
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const ext = ALLOWED_MIMES[file.mimetype] || 'jpg';
-    const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    cb(null, `${unique}.${ext}`);
-  },
-});
+// In Workers, we use memory storage since we'll upload to R2
+// Multer will store files in memory as Buffers
+const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,
   limits: { fileSize: 2 * 1024 * 1024 }, // 2 MB
   fileFilter: (req, file, cb) => {
-    if (ALLOWED_MIMES[file.mimetype]) {
+    const validation = validateFile(file);
+    if (validation.valid) {
       cb(null, true);
     } else {
-      cb(new Error('Only image files (JPG, PNG, WEBP, GIF) are allowed'));
+      cb(new Error(validation.error), false);
     }
   },
 });
 
-export { upload, uploadDir };
+/**
+ * Middleware to upload file to R2 after multer processes it
+ * Usage: upload.single('fieldName'), then uploadToR2Middleware
+ */
+export async function uploadToR2Middleware(req, res, next) {
+  if (!req.file) {
+    return next();
+  }
+
+  try {
+    const bucket = env.R2;
+    if (!bucket) {
+      throw new Error("R2 bucket not configured");
+    }
+
+    const file = req.file;
+    const extension = file.mimetype.split("/")[1] || "jpg";
+    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}.${extension}`;
+    const key = `uploads/${uniqueName}`;
+
+    // Upload to R2
+    await bucket.put(key, file.buffer, {
+      httpMetadata: {
+        contentType: file.mimetype,
+        cacheControl: "public, max-age=31536000",
+      },
+      customMetadata: {
+        uploadedAt: new Date().toISOString(),
+        originalName: file.originalname,
+      },
+    });
+
+    // Attach R2 info to request for controllers
+    req.r2File = {
+      key,
+      url: `${new URL(env.R2_PUBLIC_URL || "").origin}/${key}`,
+      originalName: file.originalname,
+      mimetype: file.mimetype,
+      size: file.size,
+    };
+
+    next();
+  } catch (error) {
+    console.error("R2 upload error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to upload file",
+      error: error.message,
+    });
+  }
+}
+
+export { upload };

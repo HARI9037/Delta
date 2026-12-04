@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
+import { createModel, addCommonMethods } from "./baseModel.js";
 
 /**
  * PaymentConfig — singleton document that holds the global payment settings.
@@ -10,11 +11,11 @@ const paymentConfigSchema = new mongoose.Schema(
     defaultAmount: {
       type: Number,
       default: 500,
-      min: [0, 'Amount cannot be negative'],
+      min: [0, "Amount cannot be negative"],
     },
     currency: {
       type: String,
-      default: 'INR',
+      default: "INR",
       trim: true,
       uppercase: true,
     },
@@ -32,17 +33,17 @@ const paymentConfigSchema = new mongoose.Schema(
     },
     description: {
       type: String,
-      default: 'Monthly Tuition Fee',
+      default: "Monthly Tuition Fee",
       trim: true,
     },
     instituteName: {
       type: String,
-      default: 'Delta Tutoring Centre',
+      default: "Delta Tutoring Centre",
       trim: true,
     },
     instituteAddress: {
       type: String,
-      default: 'India',
+      default: "India",
       trim: true,
     },
   },
@@ -51,6 +52,7 @@ const paymentConfigSchema = new mongoose.Schema(
   }
 );
 
-const PaymentConfig = mongoose.model('PaymentConfig', paymentConfigSchema);
+addCommonMethods(paymentConfigSchema);
 
+export const PaymentConfig = createModel("PaymentConfig", paymentConfigSchema);
 export default PaymentConfig;
